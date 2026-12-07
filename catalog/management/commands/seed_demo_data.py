@@ -32,8 +32,8 @@ class Command(BaseCommand):
         else:
             self.stdout.write("Vehicle catalog is not empty; demo import skipped.")
 
-        # Backfill photos on an already-seeded catalog without replacing images
-        # uploaded or configured by an administrator.
+        # Sync demo photo URLs on an already-seeded catalog while preserving
+        # image files uploaded by an administrator.
         with demo_csv.open(encoding="utf-8-sig", newline="") as source:
             demo_rows = csv.DictReader(source)
             updated = 0
@@ -42,7 +42,7 @@ class Command(BaseCommand):
                 image_url = (row.get("Image URL") or "").strip()
                 if lot_number and image_url:
                     updated += Vehicle.objects.filter(
-                        lot_number=lot_number, image_url="", image=""
+                        lot_number=lot_number, image=""
                     ).update(image_url=image_url)
 
         if updated:
