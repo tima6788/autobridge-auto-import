@@ -1,0 +1,27 @@
+databases:
+  - name: autobridge-db
+    databaseName: autobridge
+    user: autobridge
+    plan: free
+    region: frankfurt
+
+services:
+  - type: web
+    name: autobridge-auto-import
+    runtime: python
+    plan: free
+    region: frankfurt
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput
+    startCommand: python manage.py migrate --noinput && gunicorn config.wsgi:application --bind 0.0.0.0:$PORT
+    healthCheckPath: /
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: autobridge-db
+          property: connectionString
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_DEBUG
+        value: "0"
+      - key: TELEGRAM_BOT_LINK
+        value: https://t.me/AutoBridgeBYBot
