@@ -1,4 +1,4 @@
-Lot Number,VIN,Year,Engine Type,Engine Volume L,Make,Model,Odometer,Primary Damage,Sale Date,Sale Location,Current Bid,Status,Lot URL
-DEMO-10001,1DEMO000000000001,2021,Gasoline,2.5,Toyota,Camry,48210,Front End,2026-12-18 10:00,CA - Los Angeles,$3200,Upcoming,https://www.copart.com/lot/DEMO-10001
-DEMO-10002,1DEMO000000000002,2020,Gasoline,2.0,Honda,Accord,61500,Rear End,2026-12-19 11:30,TX - Houston,$2750,Upcoming,https://www.copart.com/lot/DEMO-10002
-DEMO-10003,1DEMO000000000003,2019,Gasoline,1.5,Ford,Escape,73400,Side,2026-12-20 09:00,FL - Miami,$1800,Upcoming,https://www.copart.com/lot/DEMO-10003
+Lot Number,VIN,Year,Engine Type,Engine Volume L,Make,Model,Odometer,Primary Damage,Sale Date,Sale Location,Current Bid,Status,Lot URL,Image URL
+DEMO-10001,1DEMO000000000001,2021,Gasoline,2.5,Toyota,Camry,48210,Front End,2026-12-18 10:00,CA - Los Angeles,$3200,Upcoming,https://www.copart.com/lot/DEMO-10001,https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRmbgCWKDqa_G_dYGVj2DqgdZLOjjSPFfoHmUWqYI3pyQ&s=10
+DEMO-10002,1DEMO000000000002,2020,Gasoline,2.0,Honda,Accord,61500,Rear End,2026-12-19 11:30,TX - Houston,$2750,Upcoming,https://www.copart.com/lot/DEMO-10002,https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSDYmDeD5x9CipY2JT2ijDtpE5oQvicRQmNEwocFkYnSLQ4dn9TyiTWBtHT&s=10
+DEMO-10003,1DEMO000000000003,2019,Gasoline,1.5,Ford,Escape,73400,Side,2026-12-20 09:00,FL - Miami,$1800,Upcoming,https://www.copart.com/lot/DEMO-10003,https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS3uUwlP-lLybveO4iU_EPSXlS6lKxvbpOmZNqWubE5yA&s
