@@ -11,10 +11,6 @@ class Command(BaseCommand):
     help = "Load the safe sample vehicle catalog when the database is empty."
 
     def handle(self, *args, **options):
-        if Vehicle.objects.exists():
-            self.stdout.write("Vehicle catalog is not empty; demo import skipped.")
-            return
-
         demo_csv = settings.BASE_DIR / "data" / "copart_demo.csv"
         if not demo_csv.is_file():
             raise CommandError(f"Demo catalog file not found: {demo_csv}")
