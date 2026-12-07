@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Личный кабинет — AutoBridge{% endblock %}
+{% block content %}
+<section class="page-hero"><div class="container"><div class="eyebrow">ЛИЧНЫЙ КАБИНЕТ</div><h1>Здравствуйте, {{ user.first_name|default:user.username }}</h1><p>Ваши заявки и сохранённые расчёты.</p></div></section>
+<section class="section"><div class="container account-columns">
+  <div class="panel">
+    <div class="section-heading"><h2>Мои заявки</h2><a href="{% url 'catalog' %}">Выбрать авто →</a></div>
+    {% for lead in leads %}
+      <article class="lead-row">
+        <div><b>Заявка #{{ lead.pk }}</b><p>{% if lead.vehicle %}{{ lead.vehicle }}{% elif lead.estimate %}Расчёт #{{ lead.estimate.pk }} · {{ lead.estimate.total_byn }} BYN{% else %}Общий вопрос{% endif %}</p><small class="tracking-status-badge">Отслеживание авто: {{ lead.get_tracking_status_display }}</small></div>
+        <span class="status-pill">{{ lead.get_status_display }}</span><time>{{ lead.created_at|date:'d.m.Y' }}</time>
+      </article>
+    {% empty %}<p class="muted">Пока заявок нет.</p>{% endfor %}
+  </div>
+  <div class="panel">
+    <h2>Мои расчёты</h2>
+    {% for estimate in estimates %}<article class="estimate-row"><div><b>{{ estimate.total_byn }} BYN</b><p>{% if estimate.vehicle %}{{ estimate.vehicle }}{% else %}Расчёт стоимости{% endif %}</p></div><time>{{ estimate.created_at|date:'d.m.Y H:i' }}</time></article>{% empty %}<p class="muted">Сохранённых расчётов пока нет.</p>{% endfor %}
+    <a class="button button-ghost" href="{% url 'calculator' %}">Новый расчёт</a>
+  </div>
+</div></section>
+{% endblock %}

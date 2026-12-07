@@ -1,0 +1,27 @@
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+
+# Python and Django
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.sqlite3
+staticfiles/
+media/
+
+# Local runtime state and imported/private data
+logs/
+backups/
+.telegram_polling.lock
+
+# Editor and OS files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Empty local template shadowed by the project-level base template
+catalog/templates/base.html

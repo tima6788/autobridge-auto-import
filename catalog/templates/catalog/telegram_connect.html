@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Заявка отправлена — AutoBridge{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="panel">
+      <div class="connect-step-heading"><div class="eyebrow">ШАГ 2</div><div class="eyebrow">ЗАЯВКА #{{ lead.pk }}</div></div>
+      <h1>Заявка отправлена</h1>
+      {% if is_connected %}
+        <p>Ваш Telegram уже подключён. Менеджер сможет ответить вам прямо в чате с ботом.</p>
+      {% elif telegram_url %}
+        <p>Чтобы менеджер мог написать вам в Telegram, подключите чат. Номер телефона и username остаются контактами заявки, но сами по себе не позволяют боту начать переписку.</p>
+        <a class="button" href="{{ telegram_url }}" target="_blank" rel="noopener">Подключить Telegram</a>
+        <p class="muted">Откройте бота и нажмите Start. После этого диалог появится у менеджера, и он сможет ответить вам.</p>
+      {% else %}
+        <p>Заявка сохранена. Сейчас ссылка на Telegram-бот не настроена. Администратор должен указать TELEGRAM_BOT_LINK в .env.</p>
+      {% endif %}
+      <a href="{% url 'home' %}">Вернуться на главную</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

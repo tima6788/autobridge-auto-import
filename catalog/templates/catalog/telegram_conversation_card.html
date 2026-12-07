@@ -1,0 +1,32 @@
+<article class="panel conversation-card" data-conversation-id="{{ conversation.pk }}">
+  <div class="conversation-head">
+    <div><b>{{ conversation.name|default:'Новый клиент' }}</b><p>
+      {% if conversation.origin == 'website' %}
+        {% if conversation.lead.contact_method == 'telegram' and conversation.lead.telegram_username %}
+          <a href="https://t.me/{{ conversation.lead.telegram_username|cut:'@' }}" target="_blank" rel="noopener">{{ conversation.lead.telegram_username }}</a>
+        {% elif conversation.lead.phone %}<a href="tel:{{ conversation.lead.phone }}">{{ conversation.lead.phone }}</a>
+        {% else %}Контакт не указан{% endif %} · Заявка с сайта{% if conversation.chat_id %} · Telegram подключён{% else %} · Telegram не подключён{% endif %}
+      {% else %}{{ conversation.phone|default:'Телефон ещё не указан' }} · {{ conversation.get_stage_display }}{% endif %}
+    </p></div>
+    {% if conversation.lead %}<span class="status-pill">Заявка #{{ conversation.lead.pk }} · {{ conversation.lead.get_status_display }}</span>{% endif %}
+  </div>
+  {% if conversation.lead %}<form method="post" action="{% url 'set_conversation_archive' conversation.pk %}" class="conversation-archive-form">{% csrf_token %}<input type="hidden" name="action" value="archive"><button class="button button-small button-ghost">В архив</button></form>{% endif %}
+  {% if conversation.lead.assigned_to %}<p class="muted">Ответственный: {{ conversation.lead.assigned_to.get_full_name|default:conversation.lead.assigned_to.username }}</p>{% endif %}
+  {% if conversation.notification_error %}<p class="delivery-error">Уведомление менеджеру не доставлено: {{ conversation.notification_error }}</p>{% endif %}
+  <div class="messages">
+    {% for message in conversation.messages.all %}
+    <div class="message {% if message.direction == 'out' %}outgoing{% endif %}">
+      <span>{{ message.get_direction_display }}</span>{% if message.text %}<p>{{ message.text }}</p>{% endif %}{% if message.attachment %}<a href="{{ message.attachment.url }}" target="_blank" rel="noopener"><img class="conversation-photo" src="{{ message.attachment.url }}" alt="Фото в сообщении" loading="lazy"></a>{% endif %}<time>{{ message.created_at|date:'d.m H:i' }}</time>
+      {% if message.delivery_status == 'failed' %}<small class="delivery-error">Не отправлено: {{ message.delivery_error }}</small>{% endif %}
+    </div>
+    {% empty %}<p class="muted">Сообщений пока нет.</p>{% endfor %}
+  </div>
+  {% if conversation.origin == 'website' and not conversation.chat_id %}
+  <p class="muted">Чтобы ответить клиенту в Telegram, он должен нажать «Подключить Telegram» на странице после отправки заявки и нажать Start в боте.</p>
+  {% if conversation.telegram_link_token %}<div><button type="button" class="button button-small" data-copy-link="{{ telegram_bot_link }}?start=connect_{{ conversation.telegram_link_token }}">Скопировать ссылку подключения</button><small class="muted">Отправьте её клиенту по оставленному контакту.</small></div>{% endif %}
+  {% elif conversation.stage == 'waiting' and conversation.lead %}
+  <p class="muted">Чтобы подключиться к диалогу, измените статус заявки в таблице заявок.</p>
+  {% elif conversation.stage == 'manager' %}
+  <form method="post" enctype="multipart/form-data" action="{% url 'telegram_manager_reply' conversation.pk %}" class="reply-form">{% csrf_token %}<input name="text" placeholder="Ответить в Telegram"><label class="photo-picker" title="Прикрепить фото">📷<span class="photo-selected-indicator" aria-label="Фото выбрано" hidden>✓</span><button type="button" class="photo-clear-button" data-clear-photo aria-label="Убрать выбранное фото" title="Убрать фото" hidden>×</button><input type="file" name="photo" accept="image/jpeg,image/png" aria-label="Прикрепить фото"></label><button type="submit" class="button button-small">Отправить</button></form>
+  {% elif conversation.stage == 'closed' %}<p class="muted">Диалог завершён. Клиент может начать новое обращение через /start.</p>{% endif %}
+</article>

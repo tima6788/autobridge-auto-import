@@ -1,0 +1,30 @@
+<tr data-lead-id="{{ lead.pk }}">
+  <td>#{{ lead.pk }}<small>{{ lead.created_at|date:'d.m.Y H:i' }}</small></td>
+  <td>{{ lead.name }}<small>{{ lead.message }}</small></td>
+  <td>{% if lead.contact_method == 'telegram' %}<a href="https://t.me/{{ lead.telegram_username|cut:'@' }}" target="_blank" rel="noopener">{{ lead.telegram_username }}</a>{% else %}<a href="tel:{{ lead.phone }}">{{ lead.phone }}</a>{% endif %}<small>{{ lead.email }}</small>{% if lead.telegram_notification_error %}<small class="delivery-error">{{ lead.telegram_notification_error }}</small>{% endif %}</td>
+  <td>{{ lead.vehicle|default:'—' }}</td>
+  <td>{% if lead.estimate %}{{ lead.estimate.total_byn }} BYN{% else %}—{% endif %}</td>
+  <td>{{ lead.get_status_display }}</td>
+  <td>
+    <form method="post" action="{% url 'assign_lead_manager' lead.pk %}" class="assignment-form">{% csrf_token %}<select name="manager_id">{% if request.user.is_staff or request.user.is_superuser %}<option value="">Без ответственного</option>{% endif %}{% for manager in manager_users %}<option value="{{ manager.pk }}" {% if lead.assigned_to_id == manager.pk %}selected{% endif %}>{{ manager.get_full_name|default:manager.username }}</option>{% endfor %}</select><button class="button button-small">{% if lead.assigned_to_id %}Передать{% else %}Назначить{% endif %}</button></form>
+  </td>
+  <td>
+    <details class="history-details">
+      <summary>{{ lead.status_history.count }} изменений</summary>
+      {% with history=lead.status_history.all %}
+        {% if history %}
+          <ul class="history-list">
+            {% for item in history %}
+            <li><strong>{{ item.get_new_status_display }}</strong><time>{{ item.changed_at|date:'d.m.Y H:i' }}</time><small>{% if item.changed_by %}{{ item.changed_by.get_full_name|default:item.changed_by.email }}{% else %}Система{% endif %}</small></li>
+            {% endfor %}
+          </ul>
+        {% else %}<small>История пока пуста.</small>{% endif %}
+      {% endwith %}
+    </details>
+  </td>
+  <td><form method="post" action="{% url 'update_lead_status' lead.pk %}" class="status-form">{% csrf_token %}<select name="status" aria-label="Статус заявки">{% for value,label in statuses %}<option value="{{ value }}" {% if lead.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select><button class="button button-small">Сохранить</button></form>
+    <div class="tracking-status-label">Отслеживание авто</div><form method="post" action="{% url 'update_lead_tracking_status' lead.pk %}" class="status-form tracking-status-form">{% csrf_token %}<select name="tracking_status" aria-label="Статус отслеживания автомобиля">{% for value,label in tracking_statuses %}<option value="{{ value }}" {% if lead.tracking_status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select><button class="button button-small">Обновить авто</button></form>
+    {% if lead.telegram_conversation.is_archived %}<form method="post" action="{% url 'set_conversation_archive' lead.telegram_conversation.pk %}" class="archive-form">{% csrf_token %}<input type="hidden" name="action" value="restore"><button class="button button-small button-ghost">Вернуть диалог</button></form>{% endif %}
+  </td>
+</tr>
+

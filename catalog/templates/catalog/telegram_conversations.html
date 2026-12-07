@@ -1,0 +1,10 @@
+<section class="section">
+  <div class="container">
+    <div class="section-heading"><div><div class="eyebrow">TELEGRAM</div><h2>Диалоги с клиентами</h2><span class="live-status" data-live-status aria-live="polite">Подключаем обновления…</span></div></div>
+    <div class="conversation-grid" data-telegram-live data-cursor="{{ telegram_cursor }}" data-updates-url="{% url 'manager_telegram_updates' %}">
+      {% for conversation in conversations %}
+      {% include "catalog/telegram_conversation_card.html" with conversation=conversation %}
+      {% empty %}<div class="empty-state">Telegram-диалогов пока нет.</div>{% endfor %}
+    </div>
+  </div>
+</section>
