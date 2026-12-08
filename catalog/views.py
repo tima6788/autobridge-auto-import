@@ -254,23 +254,22 @@ def password_recovery_request(request):
             if len(attempts) < 5:
                 attempts.append(timezone.now().timestamp())
                 cache.set(key, attempts, timeout=3600)
-                if settings.DEBUG:
-                    User = get_user_model()
-                    user = User.objects.filter(
-                        email__iexact=form.cleaned_data["email"].strip(),
-                        is_active=True,
-                        is_staff=False,
-                        is_superuser=False,
-                    ).exclude(groups__name="manager").distinct().first()
-                    if user and user.has_usable_password():
-                        now = timezone.now()
-                        recent_request = PasswordRecoveryRequest.objects.filter(
-                            user=user,
-                            status__in=(PasswordRecoveryRequest.Status.PENDING, PasswordRecoveryRequest.Status.ISSUED),
-                            created_at__gte=now - timedelta(hours=24),
-                        ).first()
-                        if not recent_request:
-                            PasswordRecoveryRequest.objects.create(user=user)
+                User = get_user_model()
+                user = User.objects.filter(
+                    email__iexact=form.cleaned_data["email"].strip(),
+                    is_active=True,
+                    is_staff=False,
+                    is_superuser=False,
+                ).exclude(groups__name="manager").distinct().first()
+                if user and user.has_usable_password():
+                    now = timezone.now()
+                    recent_request = PasswordRecoveryRequest.objects.filter(
+                        user=user,
+                        status__in=(PasswordRecoveryRequest.Status.PENDING, PasswordRecoveryRequest.Status.ISSUED),
+                        created_at__gte=now - timedelta(hours=24),
+                    ).first()
+                    if not recent_request:
+                        PasswordRecoveryRequest.objects.create(user=user)
             return render(request, "catalog/password_recovery_done.html")
     return render(request, "catalog/password_recovery_request.html", {"form": form})
 
@@ -306,8 +305,6 @@ def manager_dashboard(request):
     recovery_link = ""
     recovery_link_request_id = None
     if request.method == "POST" and request.POST.get("action") == "issue_password_recovery_link":
-        if not settings.DEBUG:
-            return HttpResponseNotFound()
         request_id = request.POST.get("recovery_request_id", "")
         if not request_id.isdigit():
             return HttpResponseNotFound()
@@ -364,14 +361,13 @@ def manager_dashboard(request):
     telegram_cursor = TelegramMessage.objects.filter(conversation__in=conversations).aggregate(last_id=Max("pk"))["last_id"] or 0
     manager_users = get_user_model().objects.filter(is_active=True).filter(Q(is_staff=True) | Q(groups__name="manager")).distinct().order_by("username")
     recovery_requests = PasswordRecoveryRequest.objects.none()
-    if settings.DEBUG:
-        recovery_requests = PasswordRecoveryRequest.objects.filter(
-            status__in=(PasswordRecoveryRequest.Status.PENDING, PasswordRecoveryRequest.Status.ISSUED),
-            created_at__gte=timezone.now() - timedelta(hours=24),
-            user__is_active=True,
-            user__is_staff=False,
-            user__is_superuser=False,
-        ).exclude(user__groups__name="manager").select_related("user", "issued_by").distinct()[:25]
+    recovery_requests = PasswordRecoveryRequest.objects.filter(
+        status__in=(PasswordRecoveryRequest.Status.PENDING, PasswordRecoveryRequest.Status.ISSUED),
+        created_at__gte=timezone.now() - timedelta(hours=24),
+        user__is_active=True,
+        user__is_staff=False,
+        user__is_superuser=False,
+    ).exclude(user__groups__name="manager").select_related("user", "issued_by").distinct()[:25]
     return render(request, "catalog/manager.html", {
         "leads": leads,
         "statuses": Lead.Status.choices,
@@ -384,7 +380,6 @@ def manager_dashboard(request):
         "recovery_requests": recovery_requests,
         "recovery_link": recovery_link,
         "recovery_link_request_id": recovery_link_request_id,
-        "recovery_demo_enabled": settings.DEBUG,
     })
 
 

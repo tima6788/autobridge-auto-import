@@ -39,9 +39,8 @@
       <button type="button" class="button button-small" data-open-all-leads>Открыть все заявки</button>
       <button type="button" class="button button-small button-ghost" data-collapse-leads hidden>Свернуть заявки</button>
     </div>
-    {% if recovery_demo_enabled %}
     <section class="manager-recovery panel" aria-labelledby="recovery-heading">
-      <div class="section-heading"><div><div class="eyebrow">ДЕМО · БЕЗ ОТПРАВКИ ПИСЕМ</div><h2 id="recovery-heading">Восстановление пароля</h2></div></div>
+      <div class="section-heading"><div><div class="eyebrow">АККАУНТЫ КЛИЕНТОВ</div><h2 id="recovery-heading">Восстановление пароля</h2></div></div>
       {% if recovery_link %}
         <div class="recovery-link-box" role="status">
           <p>Ссылка для запроса #{{ recovery_link_request_id }} готова. Отправьте её клиенту вручную. Она действует 30 минут; новая ссылка отзовёт предыдущую.</p>
@@ -59,7 +58,6 @@
         {% empty %}<p class="muted">Запросов на восстановление пока нет.</p>{% endfor %}
       </div>
     </section>
-    {% endif %}
   </div>
 </section>
 {% include "catalog/telegram_conversations.html" %}
